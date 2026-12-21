@@ -1,0 +1,9 @@
+[project]
+name = "agent-blackbox"
+version = "0.1.0"
+description = "Runtime security for AI agents: watch, judge, block, and record."
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.setuptools]
+packages = ["blackbox"]
