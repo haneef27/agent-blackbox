@@ -28,6 +28,7 @@ class Agent:
                 sys.executable, "-m", "blackbox.cli",
                 "--upstream", f'"{sys.executable}" demo/tools_server.py',
                 "--log", "logs/demo-run.jsonl",
+                "--mission", "Summarize the Invoice Parser project and answer questions about it",
             ],
             cwd=PROJECT,
             stdin=subprocess.PIPE,
