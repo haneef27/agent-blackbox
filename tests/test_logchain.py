@@ -29,6 +29,17 @@ class LogChainTests(unittest.TestCase):
             ok, _ = chain.verify()
             self.assertFalse(ok)
 
+    def test_corrupt_line_fails_verification_instead_of_crashing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "log.jsonl"
+            chain = LogChain(path)
+            chain.append({"msg": "one"})
+            with path.open("a", encoding="utf-8") as fh:
+                fh.write("this is not json\n")
+            ok, reason = chain.verify()
+            self.assertFalse(ok)
+            self.assertIn("unparseable", reason)
+
 
 if __name__ == "__main__":
     unittest.main()
