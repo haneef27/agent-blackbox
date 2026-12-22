@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Blackbox</title>
+<style>
+  :root {
+    --bg: #0b0e14; --panel: #121722; --border: #1f2733; --text: #d7dee8;
+    --muted: #7b8695; --green: #3fb950; --amber: #d29922; --red: #f85149; --accent: #58a6ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  header { padding: 16px 20px; border-bottom: 1px solid var(--border);
+           display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  h1 { font-size: 16px; letter-spacing: 2px; margin: 0; }
+  .pill { padding: 2px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); }
+  .pill.ok { color: var(--green); border-color: var(--green); }
+  .pill.bad { color: var(--red); border-color: var(--red); }
+  .muted { color: var(--muted); }
+  main { display: grid; grid-template-columns: 1fr 380px; gap: 0; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  section { padding: 16px 20px; }
+  section + section { border-left: 1px solid var(--border); }
+  @media (max-width: 860px) { section + section { border-left: none; border-top: 1px solid var(--border); } }
+  h2 { font-size: 12px; letter-spacing: 2px; color: var(--muted); margin: 0 0 12px; }
+  .action { background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+            padding: 10px 12px; margin-bottom: 8px; }
+  .action .row1 { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+  .target { color: var(--accent); word-break: break-all; }
+  .badge { font-size: 11px; padding: 1px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .allow { color: var(--green); border: 1px solid var(--green); }
+  .flag { color: var(--amber); border: 1px solid var(--amber); }
+  .block { color: var(--red); border: 1px solid var(--red); }
+  .reasons { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .incident { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--amber);
+              border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+  .incident.high { border-left-color: var(--red); }
+  .incident h3 { margin: 0 0 6px; font-size: 13px; }
+  .incident ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
+  .empty { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AGENT BLACKBOX</h1>
+  <span id="chain" class="pill">checking chain…</span>
+  <span id="count" class="pill muted">0 actions</span>
+  <span class="muted" id="mission"></span>
+</header>
+<main>
+  <section>
+    <h2>ACTION TIMELINE</h2>
+    <div id="actions"><p class="empty">no actions yet</p></div>
+  </section>
+  <section>
+    <h2>INCIDENTS</h2>
+    <div id="incidents"><p class="empty">no incidents</p></div>
+  </section>
+</main>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function refresh() {
+  try {
+    const state = await (await fetch("/api/state")).json();
+    const chain = document.getElementById("chain");
+    chain.textContent = state.chain.ok ? "chain intact · " + state.chain.entries + " entries"
+                                      : "CHAIN BROKEN · " + state.chain.reason;
+    chain.className = "pill " + (state.chain.ok ? "ok" : "bad");
+    document.getElementById("count").textContent = state.actions.length + " actions";
+
+    const actions = document.getElementById("actions");
+    actions.innerHTML = state.actions.length ? state.actions.slice().reverse().map((a) => {
+      const d = a.decision || {};
+      const v = d.verdict || "allow";
+      const reasons = (d.reasons || []).map(esc).join(" · ");
+      const judge = a.judgement ? `judge: ${esc(a.judgement.reason)}` : "";
+      return `<div class="action">
+        <div class="row1">
+          <span><span class="muted">#${esc(a.step?.step_id ?? a.action?.step_id ?? "?")}</span>
+            ${esc(a.action?.tool ?? a.tool ?? "?")} → <span class="target">${esc(a.action?.target ?? a.target ?? "")}</span></span>
+          <span class="badge ${esc(v)}">${esc(v)}</span>
+        </div>
+        <div class="reasons">${reasons}${reasons && judge ? " · " : ""}${judge}</div>
+      </div>`;
+    }).join("") : '<p class="empty">no actions yet</p>';
+
+    const incidents = document.getElementById("incidents");
+    incidents.innerHTML = state.incidents.length ? state.incidents.map((i) => `
+      <div class="incident ${esc(i.severity)}">
+        <h3>Incident ${esc(i.incident_id)} · <span class="${esc(i.severity === "high" ? "block" : "flag")}">${esc(i.severity.toUpperCase())}</span></h3>
+        <div class="muted">${i.events.length} action(s)</div>
+        <ul>${i.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+      </div>`).join("") : '<p class="empty">no incidents</p>';
+  } catch (e) {
+    console.error(e);
+  }
+}
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>
