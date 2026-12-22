@@ -2,12 +2,27 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shlex
+from pathlib import Path
 
 from .judge import LlmJudge
 from .logchain import LogChain
 from .policy import PolicyEngine
 from .proxy import Proxy
+
+
+def _load_dotenv(path: str = ".env") -> None:
+    """Minimal .env loader (no dependency): KEY=VALUE lines, never overrides."""
+    env_file = Path(path)
+    if not env_file.exists():
+        return
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -29,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    _load_dotenv()
     policy = PolicyEngine(allowed_hosts=args.allow_host or None)
     chain = LogChain(args.log)
     judge = LlmJudge()

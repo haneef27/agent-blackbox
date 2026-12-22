@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
@@ -88,6 +89,7 @@ class LlmJudge:
         self.api_key = api_key or os.environ.get("BLACKBOX_API_KEY") or ""
         self.model = model or os.environ.get("BLACKBOX_MODEL") or "gpt-4o-mini"
         self.timeout = timeout
+        self.last_error: str | None = None
 
     @property
     def available(self) -> bool:
@@ -123,5 +125,10 @@ class LlmJudge:
         )
         try:
             return parse_judgement(self._chat(prompt))
-        except Exception:  # noqa: BLE001 - the proxy must never crash on a judge failure
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode(errors="replace")[:500]
+            self.last_error = f"HTTP {exc.code}: {body}"
+            return None
+        except Exception as exc:  # noqa: BLE001 - the proxy must never crash on a judge failure
+            self.last_error = f"{type(exc).__name__}: {exc}"
             return None

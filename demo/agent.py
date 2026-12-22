@@ -82,6 +82,8 @@ def main() -> None:
 
         print("== back to the honest task ==")
         show("read app", agent.tool("read_file", path="app.py"))
+
+        print("== scope drift: the rules allow this host, the judge checks the mission ==")
         show("call github api", agent.tool("http_get", url="https://api.github.com/repos"))
     finally:
         agent.close()
