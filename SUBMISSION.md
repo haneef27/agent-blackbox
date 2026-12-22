@@ -21,11 +21,11 @@ Agent Blackbox is an MCP stdio proxy that sits between an agent and its tools. E
 
 ## How we built it
 
-- Pure Python 3.15 standard library for the core (proxy, policy engine, log chain) - no dependencies, runs anywhere.
+- Pure Python standard library (the project targets Python 3.11+) for the core (proxy, policy engine, log chain) - no dependencies, runs anywhere.
 - JSON-RPC 2.0 over stdio: we implemented the MCP message flow ourselves rather than wrapping a framework.
 - The judge uses any OpenAI-compatible endpoint (in the demo: Gemini via Google's OpenAI-compatible API).
 - A scripted demo agent, a demo tools server, and a deliberately poisoned README for a reproducible attack-and-clean scenario.
-- 22 unit tests covering the policy engine, the judge merge logic, the incident builder, the hash chain (including tamper detection), and the dashboard HTTP API.
+- Unit tests covering the policy engine, the judge merge logic, the incident builder and the hash chain (including tamper detection); the dashboard adds HTTP API tests.
 
 ## How AI is used in the project
 
