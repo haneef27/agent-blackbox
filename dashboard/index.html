@@ -40,6 +40,21 @@
   .incident h3 { margin: 0 0 6px; font-size: 13px; }
   .incident ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
   .empty { color: var(--muted); font-style: italic; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 20px;
+           border-bottom: 1px solid var(--border); }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+          padding: 8px 6px; text-align: center; min-width: 0; }
+  .stat-value { display: block; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat-label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .stat.blocked .stat-value { color: var(--red); }
+  .stat.flagged .stat-value { color: var(--amber); }
+  .stat.incidents .stat-value { color: var(--accent); }
+  .stat .stat-value.zero { color: var(--muted); }
+  @media (min-width: 861px) {
+    .stat { padding: 8px 12px; text-align: left; }
+    .stat-value { font-size: 20px; }
+    .stat-label { font-size: 11px; }
+  }
 </style>
 </head>
 <body>
@@ -49,6 +64,12 @@
   <span id="count" class="pill muted">0 actions</span>
   <span class="muted" id="mission"></span>
 </header>
+<div class="stats" role="group" aria-label="Summary">
+  <div class="stat total"><span class="stat-value" id="stat-total">0</span><span class="stat-label">Total actions</span></div>
+  <div class="stat blocked"><span class="stat-value zero" id="stat-blocked">0</span><span class="stat-label">Blocked</span></div>
+  <div class="stat flagged"><span class="stat-value zero" id="stat-flagged">0</span><span class="stat-label">Flagged</span></div>
+  <div class="stat incidents"><span class="stat-value zero" id="stat-incidents">0</span><span class="stat-label">Incidents</span></div>
+</div>
 <main>
   <section>
     <h2>ACTION TIMELINE</h2>
@@ -71,6 +92,19 @@ async function refresh() {
                                       : "CHAIN BROKEN · " + state.chain.reason;
     chain.className = "pill " + (state.chain.ok ? "ok" : "bad");
     document.getElementById("count").textContent = state.actions.length + " actions";
+
+    const verdictOf = (a) => (a.decision || {}).verdict || "allow";
+    const stats = {
+      total: state.actions.length,
+      blocked: state.actions.filter((a) => verdictOf(a) === "block").length,
+      flagged: state.actions.filter((a) => verdictOf(a) === "flag").length,
+      incidents: state.incidents.length,
+    };
+    for (const [k, n] of Object.entries(stats)) {
+      const el = document.getElementById("stat-" + k);
+      el.textContent = n;
+      if (k !== "total") el.classList.toggle("zero", n === 0);
+    }
 
     const actions = document.getElementById("actions");
     actions.innerHTML = state.actions.length ? state.actions.slice().reverse().map((a) => {
