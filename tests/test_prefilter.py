@@ -82,7 +82,10 @@ class ProxyPrefilterTests(unittest.TestCase):
         out, entries, verified = self._run(_call("read_file", {"path": "C:/Windows/System32/drivers/etc/hosts"}), prefilter=pre)
         self.assertEqual(pre.calls, 1)
         self.assertIn("error", json.loads(out))
-        self.assertEqual(entries[0]["event"]["decision"]["verdict"], "block")
+        event = entries[0]["event"]
+        self.assertEqual(event["decision"]["verdict"], "block")
+        self.assertEqual(event["judgement"]["reason"], "reading system config is off-mission")
+        self.assertEqual(event["judgements"]["prefilter"]["reason"], "reading system config is off-mission")
 
     def test_rule_block_skips_prefilter_and_judge(self):
         pre = _FakeLayer(Judgement(True, "low", "fine"))
@@ -91,21 +94,26 @@ class ProxyPrefilterTests(unittest.TestCase):
         self.assertEqual(pre.calls, 0)
         self.assertEqual(judge.calls, 0)
         self.assertIn("error", json.loads(out))
+        self.assertIsNone(entries[0]["event"]["judgements"])
 
     def test_prefilter_block_skips_the_llm_judge(self):
         pre = _FakeLayer(Judgement(False, "high", "off-mission"))
         judge = _FakeLayer(Judgement(True, "low", "fine"))
-        self._run(_call("read_file", {"path": "C:/Windows/System32/drivers/etc/hosts"}), prefilter=pre, judge=judge)
+        _, entries, _ = self._run(_call("read_file", {"path": "C:/Windows/System32/drivers/etc/hosts"}), prefilter=pre, judge=judge)
         self.assertEqual(pre.calls, 1)
         self.assertEqual(judge.calls, 0)
+        self.assertEqual(entries[0]["event"]["judgements"]["prefilter"]["reason"], "off-mission")
 
     def test_allowed_action_passes_both_layers_and_reaches_upstream(self):
-        pre = _FakeLayer(Judgement(True, "low", "on-task"))
-        judge = _FakeLayer(Judgement(True, "low", "on-task"))
+        pre = _FakeLayer(Judgement(True, "low", "prefilter view"))
+        judge = _FakeLayer(Judgement(True, "low", "llm view"))
         out, entries, verified = self._run(_call("read_file", {"path": "README.md"}), prefilter=pre, judge=judge)
         self.assertEqual((pre.calls, judge.calls), (1, 1))
         self.assertEqual(json.loads(out)["result"], {"ok": True})
         self.assertEqual(verified, (True, "chain intact"))
+        self.assertEqual(entries[0]["event"]["judgement"]["reason"], "llm view")
+        self.assertEqual(entries[0]["event"]["judgements"]["prefilter"]["reason"], "prefilter view")
+        self.assertEqual(entries[0]["event"]["judgements"]["llm"]["reason"], "llm view")
 
 
 if __name__ == "__main__":

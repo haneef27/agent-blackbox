@@ -70,20 +70,25 @@ class Proxy:
                     )
                     decision = self.policy.evaluate(action)
                     judgement_data = None
+                    judgements = {}
                     if decision.verdict != "block" and self.prefilter is not None:
                         pre = self.prefilter.judge(self.mission, action)
                         if pre is not None:
                             decision = combine(decision, pre)
+                            judgements["prefilter"] = pre.to_dict()
+                            judgement_data = pre.to_dict()
                     if decision.verdict != "block" and self.judge is not None:
                         judgement = self.judge.judge(self.mission, action)
                         if judgement is not None:
                             decision = combine(decision, judgement)
+                            judgements["llm"] = judgement.to_dict()
                             judgement_data = judgement.to_dict()
                     self.chain.append(
                         {
                             "action": action.to_dict(),
                             "decision": decision.to_dict(),
                             "judgement": judgement_data,
+                            "judgements": judgements or None,
                         }
                     )
                     if decision.verdict == "block":
