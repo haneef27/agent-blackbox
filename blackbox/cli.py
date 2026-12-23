@@ -9,6 +9,7 @@ from pathlib import Path
 from .judge import LlmJudge
 from .logchain import LogChain
 from .policy import PolicyEngine
+from .prefilter import Prefilter
 from .proxy import Proxy
 
 
@@ -48,7 +49,10 @@ def main(argv: list[str] | None = None) -> int:
     policy = PolicyEngine(allowed_hosts=args.allow_host or None)
     chain = LogChain(args.log)
     judge = LlmJudge()
-    return Proxy(shlex.split(args.upstream), policy, chain, judge=judge, mission=args.mission).run()
+    prefilter = Prefilter()
+    return Proxy(
+        shlex.split(args.upstream), policy, chain, judge=judge, prefilter=prefilter, mission=args.mission
+    ).run()
 
 
 if __name__ == "__main__":

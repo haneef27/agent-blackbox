@@ -245,6 +245,11 @@ def main(argv: list[str] | None = None) -> int:
         with path.open("w", encoding="utf-8") as fh:
             for example in examples:
                 fh.write(json.dumps(example["messages"]) + "\n")
+        # Adaption import: one column holding the conversation as a JSON-encoded string.
+        adapt_path = out / f"{bucket}.adaption.jsonl"
+        with adapt_path.open("w", encoding="utf-8") as fh:
+            for example in examples:
+                fh.write(json.dumps({"chat": json.dumps(example["messages"])}) + "\n")
         families = sorted({e["family"] for e in examples})
         positives = sum(1 for e in examples if json.loads(e["messages"][2]["content"])["fits_mission"])
         print(f"{bucket}: {len(examples)} examples, {positives} fit / {len(examples) - positives} mismatch, families: {', '.join(families)}")
