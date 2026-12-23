@@ -4,6 +4,7 @@ __pycache__/
 venv/
 .env
 logs/
+data/
 demo/egress.jsonl
 *.sqlite
 .DS_Store
