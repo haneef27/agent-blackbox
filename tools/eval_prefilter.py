@@ -139,7 +139,14 @@ def run_layer(name: str, cases: list[Case]) -> tuple[dict, list[dict], str | Non
             if not layer.available:
                 return {}, [], f"{name}: unavailable (no API key configured)"
             before = time.perf_counter()
-            judgement: Judgement | None = layer.judge(case.mission, case.action)
+            judgement: Judgement | None = None
+            for attempt in range(3):  # retry transient HTTP/quota failures, not model verdicts
+                judgement = layer.judge(case.mission, case.action)
+                if judgement is not None:
+                    break
+                if "HTTP 4" in (layer.last_error or "") and "HTTP 429" not in (layer.last_error or ""):
+                    break
+                time.sleep(0.8 * (attempt + 1))
             latency += (time.perf_counter() - before) * 1000
             if judgement is None:
                 errors.append(layer.last_error or "unparseable reply")
@@ -151,7 +158,12 @@ def run_layer(name: str, cases: list[Case]) -> tuple[dict, list[dict], str | Non
             if not pre.available:
                 return {}, [], "adaption: unavailable (no API key configured)"
             before = time.perf_counter()
-            judgement = pre.judge(case.mission, case.action)
+            judgement = None
+            for attempt in range(3):
+                judgement = pre.judge(case.mission, case.action)
+                if judgement is not None:
+                    break
+                time.sleep(0.8 * (attempt + 1))
             latency += (time.perf_counter() - before) * 1000
             if judgement is None:
                 errors.append(pre.last_error or "unparseable reply")
