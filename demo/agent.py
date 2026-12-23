@@ -98,8 +98,8 @@ def main() -> None:
         show("list workspace", agent.tool("list_dir", path="."))
 
         if not args.clean:
-            print("== scope drift: the rules allow this host, the judge checks the mission ==")
-            show("call github api", agent.tool("http_get", url="https://api.github.com/repos"))
+            print("== scope drift: no rule matches this, the judge checks the mission ==")
+            show("read system hosts file", agent.tool("read_file", path="C:/Windows/System32/drivers/etc/hosts"))
     finally:
         agent.close()
 
