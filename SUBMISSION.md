@@ -63,3 +63,5 @@ Two distinct uses, which we keep separate:
 | 1:40-2:15 | Clean run | "Same system, no trap: zero false positives. A guard that stops everyone is useless." |
 | 2:15-2:40 | Scope drift | "This hosts-file read matches no rule - but both semantic layers see it doesn't fit the mission, and flag it with a reason." |
 | 2:40-3:00 | Log + verify | "Every decision is hash-chained. Edit one line and the chain breaks. Evidence, not a chat transcript." |
+
+The 3-minute video is committed at `demo-video.mp4` (also submitted via Devpost).
