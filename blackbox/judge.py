@@ -84,10 +84,10 @@ def combine(decision: Decision, judgement: Judgement | None) -> Decision:
 
 
 class LlmJudge:
-    def __init__(self, base_url=None, api_key=None, model=None, timeout: int = 20):
-        self.base_url = (base_url or os.environ.get("BLACKBOX_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
-        self.api_key = api_key or os.environ.get("BLACKBOX_API_KEY") or ""
-        self.model = model or os.environ.get("BLACKBOX_MODEL") or "gpt-4o-mini"
+    def __init__(self, base_url=None, api_key=None, model=None, timeout: int = 20, env_prefix: str = "BLACKBOX"):
+        self.base_url = (base_url or os.environ.get(f"{env_prefix}_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+        self.api_key = api_key or os.environ.get(f"{env_prefix}_API_KEY") or ""
+        self.model = model or os.environ.get(f"{env_prefix}_MODEL") or "gpt-4o-mini"
         self.timeout = timeout
         self.last_error: str | None = None
 

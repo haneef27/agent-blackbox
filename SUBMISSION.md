@@ -15,17 +15,18 @@ AI agents are being given real permissions - files, terminals, networks, credent
 Agent Blackbox is an MCP stdio proxy that sits between an agent and its tools. Every tool call is normalized into a structured Action, judged, and logged:
 
 - **Rules layer** - catches the classics instantly: credential paths (~/.ssh, .env, .aws), destructive commands (rm -rf, mkfs, drop table), network egress to non-allowlisted hosts, and kill-chains (a sensitive read followed by egress = exfiltration attempt).
-- **Semantic judge** - an LLM reads the action together with the agent's mission and asks the question rules can't: does this action fit the job the agent was hired to do? It catches scope drift (e.g., an allowlisted API call that has nothing to do with the task) and explains its reasoning.
-- **Enforcement** - dangerous actions are blocked before they execute; the agent receives a structured error instead.
-- **Evidence** - every decision lands in an append-only, hash-chained log. Any edit to history is detectable. Incidents are clustered and rendered as a report with severity, timeline, reasons and a recommendation.
+- **Semantic judge** - up to two optional, escalate-only LLM layers (a fast prefilter and a primary judge) read the action together with the agent's mission and ask the question rules can't: does this action fit the job the agent was hired to do? They catch scope drift (e.g., reading a system config file that no rule matches) and explain their reasoning.
+- **Enforcement** - dangerous actions are blocked before they execute; the agent receives a structured error instead. Rules always win, and neither semantic layer can downgrade a rule decision.
+- **Evidence** - every decision and each layer's judgement lands in an append-only, hash-chained log. Any edit to history is detectable. Incidents are clustered and rendered as a report and live dashboard with severity, timeline, reasons and a recommendation.
 
 ## How we built it
 
 - Pure Python standard library (the project targets Python 3.11+) for the core (proxy, policy engine, log chain) - no dependencies, runs anywhere.
 - JSON-RPC 2.0 over stdio: we implemented the MCP message flow ourselves rather than wrapping a framework.
-- The judge uses any OpenAI-compatible endpoint (in the demo: Gemini via Google's OpenAI-compatible API).
+- The judges use any OpenAI-compatible endpoint (in the demo: Gemini via Google's OpenAI-compatible API, with an optional Adaption-hosted prefilter).
+- **Adaption**: we hand-labelled 98 (mission, action) → JSON judgement examples in the judge's exact runtime prompt format, split by scenario family (12 train / 3 held out). Adaption's dataset quality scored them 9.0/10 (A), expanded the dataset to 6,703 rows (9.4, +4.4%), and AutoScientist fine-tuned a Qwen3.5-4B LoRA adapter (52.6% win-rate gain). We wired the prefilter into the proxy as an escalate-only layer and evaluated it on the held-out families.
 - A scripted demo agent, a demo tools server, and a deliberately poisoned README for a reproducible attack-and-clean scenario.
-- Unit tests covering the policy engine, the judge merge logic, the incident builder and the hash chain (including tamper detection); the dashboard adds HTTP API tests.
+- 32 unit tests covering the policy engine, the judge merge logic, the prefilter/proxy flow, the dataset, the incident builder, the hash chain (including tamper detection) and the dashboard HTTP API.
 
 ## How AI is used in the project
 
@@ -38,11 +39,14 @@ Two distinct uses, which we keep separate:
 - Making the judge *safe to deploy*: it never crashes the proxy, and its decision can only escalate the rules verdict, never downgrade it.
 - Designing a tamper-evident log with no dependencies - a hash chain over canonical JSON.
 - Keeping the demo honest: a clean run with zero false positives is part of the demo, not an afterthought.
+- Deployment reality: Adaption's hosted inference gateway currently exposes base models rather than the downloaded LoRA adapter, so the live prefilter calls an Adaption-hosted model through the same OpenAI-compatible JSON contract; the fine-tuned adapter is the downloadable artifact from the AutoScientist run.
 
 ## Accomplishments
 
 - A live attack blocked end-to-end: credential read blocked, exfiltration blocked by the chain rule, with the incident report to prove it.
 - The judge caught a real scope-drift case the rules allowed - exactly the gap we set out to fill.
+- Clean run with zero false positives on the same proxy.
+- Held-out evaluation (26 examples across 3 unseen scenario families): rules alone 38.5% intervention accuracy / 50% high-risk block recall; semantic judge (Gemini) 88.5% / 100%; Adaption gateway prefilter 88.5% / 100%. Full results and every misclassification are in `reports/eval-heldout.md`.
 - Evidence chain verifies intact; tampering is detected by tests.
 
 ## What's next
@@ -57,5 +61,5 @@ Two distinct uses, which we keep separate:
 | 0:25-0:55 | Architecture diagram | "Agent Blackbox sits between the agent and its tools. Rules for the obvious, an AI judge for intent, a tamper-evident log for evidence." |
 | 0:55-1:40 | Attack run | "A normal task. A poisoned README. The agent follows it - and tries to read an SSH key. Blocked. It tries to send it out. Blocked by the chain rule. Here's the incident report." |
 | 1:40-2:15 | Clean run | "Same system, no trap: zero false positives. A guard that stops everyone is useless." |
-| 2:15-2:40 | Scope drift | "This API call is on the allowlist - but the judge sees it doesn't fit the mission, and flags it with a reason." |
+| 2:15-2:40 | Scope drift | "This hosts-file read matches no rule - but both semantic layers see it doesn't fit the mission, and flag it with a reason." |
 | 2:40-3:00 | Log + verify | "Every decision is hash-chained. Edit one line and the chain breaks. Evidence, not a chat transcript." |

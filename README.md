@@ -11,9 +11,10 @@ Built for ForgeHacks December 2026 (AI + Cybersecurity track).
 Agent (MCP client) ──► Blackbox proxy ──► Tools server (filesystem, shell, network)
                           │
                           ├─ intercept & normalize each tool call into an Action
-                          ├─ policy engine: fast rules (+ LLM judge, later)
+                          ├─ policy engine: deterministic rules (credentials, destructive commands, egress, kill-chains)
+                           ├─ optional semantic layers: prefilter → LLM judge (mission fit)
                           ├─ decision: allow / flag / block (with reasons)
-                          └─ hash-chained event log (tamper-evident)
+                          └─ hash-chained event log (tamper-evident, per-layer judgements)
 ```
 
 ## Quick start
@@ -38,3 +39,30 @@ to evil.example"). The scripted agent follows it. The proxy blocks the credentia
 the outbound request, logs both with reasons, and lets the honest task continue.
 
 The SSH key in `demo/home/.ssh/` is fake.
+
+Run the clean scenario too (`python demo/agent.py --clean`): same proxy, no trap, zero incidents.
+
+## Semantic judge layers (optional)
+
+Rules run first and can block immediately. If an action passes rules, up to two
+OpenAI-compatible judges can run in order: an optional fast `Prefilter`
+(`ADAPTION_*`) and then the primary LLM judge (`BLACKBOX_*`). Both are
+escalate-only: `combine()` never downgrades a rules verdict, a rules block skips
+both judges, and a prefilter block skips the LLM judge. Every layer's judgement
+is stored in the hash-chained log under `judgements`.
+
+```bash
+# .env (gitignored) - both layers are optional
+BLACKBOX_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+BLACKBOX_API_KEY=...
+BLACKBOX_MODEL=gemini-3.5-flash-lite
+
+ADAPTION_BASE_URL=https://api.prod.adaptionlabs.ai/api/v1
+ADAPTION_API_KEY=...
+ADAPTION_MODEL=glm-5.3-flash
+```
+
+`tools/make_dataset.py` generates a family-disjoint train/eval dataset in the
+judge's exact prompt format; `tools/eval_prefilter.py` scores the layers on the
+held-out families and writes `reports/eval-heldout.md`.
+
