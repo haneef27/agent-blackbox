@@ -24,7 +24,7 @@ Agent Blackbox is an MCP stdio proxy that sits between an agent and its tools. E
 - Pure Python standard library (the project targets Python 3.11+) for the core (proxy, policy engine, log chain) - no dependencies, runs anywhere.
 - JSON-RPC 2.0 over stdio: we implemented the MCP message flow ourselves rather than wrapping a framework.
 - The judges use any OpenAI-compatible endpoint (in the demo: Gemini via Google's OpenAI-compatible API, with an optional Adaption-hosted prefilter).
-- **Adaption**: we hand-labelled 98 (mission, action) → JSON judgement examples in the judge's exact runtime prompt format, split by scenario family (12 train / 3 held out). Adaption's dataset quality scored them 9.0/10 (A), expanded the dataset to 6,703 rows (9.4, +4.4%), and AutoScientist fine-tuned a Qwen3.5-4B LoRA adapter (52.6% win-rate gain; base loss 0.769 → 0.713). We wired the prefilter into the proxy as an escalate-only layer and evaluated it on the held-out families; the real weights were also served locally via `tools/serve_adapter.py` and scored in `reports/eval-adapter.md`.
+- **Adaption**: we hand-labelled 98 (mission, action) → JSON judgement examples in the judge's exact runtime prompt format, split by scenario family (12 train / 3 held out). Adaption's dataset quality scored them 9.0/10 (A), expanded the dataset to 6,703 rows (9.4, +4.4%), and AutoScientist fine-tuned a Qwen3.5-4B LoRA adapter (52.6% win-rate gain; base loss 0.769 → 0.713). We wired the prefilter into the proxy as an escalate-only layer and evaluated it on the held-out families; the real weights are served locally via `tools/serve_adapter.py` (instructions in README).
 - A scripted demo agent, a demo tools server, and a deliberately poisoned README for a reproducible attack-and-clean scenario.
 - 32 unit tests covering the policy engine, the judge merge logic, the prefilter/proxy flow, the dataset, the incident builder, the hash chain (including tamper detection) and the dashboard HTTP API.
 
@@ -39,7 +39,7 @@ Two distinct uses, which we keep separate:
 - Making the judge *safe to deploy*: it never crashes the proxy, and its decision can only escalate the rules verdict, never downgrade it.
 - Designing a tamper-evident log with no dependencies - a hash chain over canonical JSON.
 - Keeping the demo honest: a clean run with zero false positives is part of the demo, not an afterthought.
-- Deployment reality: Adaption's hosted inference gateway currently exposes base models rather than the downloaded LoRA adapter, so the live cloud prefilter calls an Adaption-hosted model through the same OpenAI-compatible JSON contract; the fine-tuned adapter is the downloadable artifact from the AutoScientist run. To evaluate the real weights, we also serve the downloaded PEFT adapter locally via `tools/serve_adapter.py` (CPU-only, ~10-30 s/prompt) and scored the fine-tuned adapter on the held-out set in `reports/eval-adapter.md`.
+- Deployment reality: Adaption's hosted inference gateway currently exposes base models rather than the downloaded LoRA adapter, so the live cloud prefilter calls an Adaption-hosted model through the same OpenAI-compatible JSON contract; the fine-tuned adapter is the downloadable artifact from the AutoScientist run. To evaluate the real weights, we also serve the downloaded PEFT adapter locally via `tools/serve_adapter.py` (CPU-only, ~10-30 s/prompt) and run the held-out eval against it (instructions in README; output `reports/eval-adapter.md`).
 
 ## Accomplishments
 

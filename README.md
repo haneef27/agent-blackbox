@@ -86,5 +86,6 @@ python tools/eval_prefilter.py --layers adaption --out reports/eval-adapter.md
 Requires `pip install torch transformers peft accelerate safetensors huggingface_hub`
 and the base model `Qwen/Qwen3.5-4B` (public on Hugging Face). On CPU-only hardware
 expect roughly 10-30 s per prompt; this makes the *actual* fine-tuned weights the live
-prefilter. Results: `reports/eval-adapter.md`.
+prefilter. Run the held-out eval against the local server to produce
+`reports/eval-adapter.md`.
 

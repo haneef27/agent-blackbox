@@ -16,7 +16,7 @@ All identifiers and metrics below come from the Adaption API and local evaluatio
 - Run id: `0d8cad56-127c-44ac-be37-2119e9c10e33`, status `succeeded`, 3 iterations.
 - Base model: `Qwen/Qwen3.5-4B`, instruction tuning, LoRA r16 / alpha 32, `train_on_inputs: false`, 4 epochs, 84 steps.
 - Best win rate: **52.6%** (base 47% → adapted 53%, +6 points / 52.6% relative gain) against target 0.7.
-- Follow-up run (launched 2026-12-24): id `efd66b0c-8386-4540-bf32-9b6b81949ad7`, max_iterations 5, target_win_rate 0.9 - to push the win rate higher.
+- Follow-up run (launched 2026-12-24): id `efd66b0c-8386-4540-bf32-9b6b81949ad7`, max_iterations 5, target_win_rate 0.9 - did **not** improve the best: 1 iteration, best win rate 0.3815 (< base 0.47). Recorded for completeness.
 - Held-out training loss (`trainer_state.json`): eval_loss **0.7690 → 0.7358 → 0.7192 → 0.7129** (step 20 → 84).
 - Training covered by voucher `AdaptYourWorld` (0 credits spent).
 - Downloadable best artifact: `adaption_qwen3_5_4b_dataset_0d8cad56.tgz` (82,633,064 bytes), a PEFT adapter containing `adapter_model.safetensors`, `adapter_config.json`, `tokenizer.json`, `chat_template.jinja`, and `trainer_state.json`.
@@ -51,4 +51,6 @@ ADAPTION_API_KEY=local ADAPTION_TIMEOUT=180 \
 python tools/eval_prefilter.py --layers adaption --out reports/eval-adapter.md
 ```
 
-Results of the fine-tuned adapter on the held-out set are in `reports/eval-adapter.md`.
+Results of the fine-tuned adapter on the held-out set are produced by the command
+above into `reports/eval-adapter.md` (not yet generated: the base model `Qwen/Qwen3.5-4B`
+download was not completed in the event environment).
