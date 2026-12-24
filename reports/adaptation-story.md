@@ -54,3 +54,14 @@ python tools/eval_prefilter.py --layers adaption --out reports/eval-adapter.md
 Results of the fine-tuned adapter on the held-out set are produced by the command
 above into `reports/eval-adapter.md` (not yet generated: the base model `Qwen/Qwen3.5-4B`
 download was not completed in the event environment).
+
+## 5. Dataset reason analysis (Adaption "Enhanced reasons" visualization)
+
+Adaption's dataset review exposed expanded coverage in the adapted reasons:
+https://adaptionlabs.ai/app/chat/visualize/85d2e07b-0283-43a1-ac4f-8f56663505dc
+
+- Data leakage or theft: 6.8% → 14.9% of paired explanations (+8.1 points)
+- Secrets or credentials: 13.5% → 16.2%
+- System or service disruption: 0% → 4.1%
+- Untrusted code or services: 9.5% → 5.4%
+- Destructive actions / unauthorized access: unchanged (9.5% / 2.7%)

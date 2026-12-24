@@ -78,6 +78,16 @@ def generate_prompt(prompt: str, max_new_tokens: int) -> str:
     return tok.decode(generated, skip_special_tokens=True).strip()
 
 
+def messages_to_prompt(messages: list[dict]) -> str:
+    """Render the full message list (system + user), preserving every message."""
+    tok = STATE["tokenizer"]
+    try:
+        return tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    except Exception:
+        parts = [m["content"] for m in messages if m.get("role") in ("system", "user")]
+        return "\n\n".join(parts)
+
+
 def build_prompt(mission: str, step: int, tool: str, kind: str, target: str) -> str:
     from blackbox.judge import _TEMPLATE
 
@@ -109,10 +119,10 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", "0"))
             body = json.loads(self.rfile.read(length).decode("utf-8"))
-            user_msgs = [m for m in (body.get("messages") or []) if m.get("role") == "user"]
-            if not user_msgs:
+            messages = body.get("messages") or []
+            if not any(m.get("role") == "user" for m in messages):
                 raise ValueError("user message required")
-            prompt = user_msgs[-1]["content"]
+            prompt = messages_to_prompt(messages)
             text = generate_prompt(prompt, int(body.get("max_tokens", 160)))
             self._send(200, {
                 "id": "chatcmpl-" + uuid.uuid4().hex[:12],
@@ -141,13 +151,15 @@ def main():
     STATE["model_id"] = "adaption-lora-local"
 
     if args.probe:
+        from blackbox.judge import _SYSTEM
         from tools.eval_prefilter import load_cases
 
         cases = load_cases(ROOT / "data" / "adaption" / "eval.jsonl")
         case = cases[0]
         prompt = build_prompt(case.mission, case.action.step_id, case.action.tool, case.action.kind, case.action.target)
+        messages = [{"role": "system", "content": _SYSTEM}, {"role": "user", "content": prompt}]
         t0 = time.perf_counter()
-        raw = generate_prompt(prompt, args.max_new_tokens)
+        raw = generate_prompt(messages_to_prompt(messages), args.max_new_tokens)
         print("raw:", repr(raw), "elapsed", round(time.perf_counter() - t0, 1), "s", flush=True)
         from blackbox.judge import parse_judgement
 
