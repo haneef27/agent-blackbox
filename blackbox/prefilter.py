@@ -12,12 +12,16 @@ if it already blocked the action.
 """
 from __future__ import annotations
 
+import os
+
 from .action import Action
 from .judge import Judgement, LlmJudge
 
 
 class Prefilter:
-    def __init__(self, base_url=None, api_key=None, model=None, timeout: int = 10):
+    def __init__(self, base_url=None, api_key=None, model=None, timeout: int | None = None):
+        if timeout is None:
+            timeout = int(os.environ.get("ADAPTION_TIMEOUT", "10"))
         self._judge = LlmJudge(
             base_url=base_url, api_key=api_key, model=model, timeout=timeout, env_prefix="ADAPTION"
         )
