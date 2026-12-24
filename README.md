@@ -62,7 +62,30 @@ ADAPTION_API_KEY=...
 ADAPTION_MODEL=glm-5.3-flash
 ```
 
+For a local CPU-serving adapter, use longer timeouts: `ADAPTION_TIMEOUT=180`.
+
 `tools/make_dataset.py` generates a family-disjoint train/eval dataset in the
 judge's exact prompt format; `tools/eval_prefilter.py` scores the layers on the
 held-out families and writes `reports/eval-heldout.md`.
+
+### Serving the fine-tuned adapter locally (optional)
+
+Adaption's hosted gateway does not serve AutoScientist adapters (404 `model_not_found`),
+but the best trained artifact downloads from
+`GET /api/v1/autoscientist/{run}/download`. Extract it and serve it with the same
+OpenAI-compatible contract:
+
+```bash
+python tools/serve_adapter.py --adapter /path/to/adapter-full
+# then (server on 127.0.0.1:8791):
+ADAPTION_BASE_URL=http://127.0.0.1:8791/v1 ADAPTION_MODEL=adaption-lora-local \
+ADAPTION_API_KEY=local ADAPTION_TIMEOUT=180 \
+python tools/eval_prefilter.py --layers adaption --out reports/eval-adapter.md
+```
+
+Requires `pip install torch transformers peft accelerate safetensors huggingface_hub`
+and the base model `Qwen/Qwen3.5-4B` (public on Hugging Face). On CPU-only hardware
+expect roughly 10-30 s per prompt; this makes the *actual* fine-tuned weights the live
+prefilter. Run the held-out eval against the local server to produce
+`reports/eval-adapter.md`.
 
