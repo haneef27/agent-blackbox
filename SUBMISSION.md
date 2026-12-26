@@ -18,6 +18,7 @@ Agent Blackbox is an MCP stdio proxy that sits between an agent and its tools. E
 - **Semantic judge** - up to two optional, escalate-only LLM layers (a fast prefilter and a primary judge) read the action together with the agent's mission and ask the question rules can't: does this action fit the job the agent was hired to do? They catch scope drift (e.g., reading a system config file that no rule matches) and explain their reasoning.
 - **Enforcement** - dangerous actions are blocked before they execute; the agent receives a structured error instead. Rules always win, and neither semantic layer can downgrade a rule decision.
 - **Evidence** - every decision and each layer's judgement lands in an append-only, hash-chained log. Any edit to history is detectable. Incidents are clustered and rendered as a report and live dashboard with severity, timeline, reasons and a recommendation.
+- **Integrated web product** - a multi-section React UI (`web/`) backed by a zero-dependency Python control API. You can run any new agent script through the real proxy at any time, watch the live action timeline, click any action to inspect the deterministic, Adaption-prefilter and judge reasoning behind its verdict, verify the hash chain, generate/export incident evidence, switch between past runs, and copy the integration command. Nothing in the interface is display-only.
 
 ## How we built it
 
