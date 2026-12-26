@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Agent Blackbox Design System — Global Styles
+   ========================================================================== */
+
+/* --- Tailwind Base --- */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --- Custom Properties (CSS Variables) --- */
+:root {
+  --bg: #0b0e14;
+  --panel: #121722;
+  --border: #1f2733;
+  --text: #d7dee8;
+  --muted: #7b8695;
+  --green: #3fb950;
+  --amber: #d29922;
+  --red: #f85149;
+  --accent: #58a6ff;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #3b82f6;
+  --surface: #1e2530;
+  --overlay: #2a3140;
+}
+
+/* --- Dark Mode (if using data-theme or class) --- */
+.dark {
+  --bg: #0b0e14;
+  --panel: #121722;
+  --border: #1f2733;
+  --text: #d7dee8;
+  --muted: #7b8695;
+  --green: #3fb950;
+  --amber: #d29922;
+  --red: #f85149;
+  --accent: #58a6ff;
+}
+
+/* --- Body + Root Typography --- */
+body {
+  font: 14px/1.5 ui-monospace, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* --- Focus Ring (accessibility) --- */
+*:focus-visible {
+  outline: 2px var(--accent) solid;
+  outline-offset: 2px;
+}
+
+/* --- Scrollbar --- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* --- Link Styles --- */
+a {
+  color: var(--info);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+a:hover {
+  color: var(--amber);
+  text-decoration: none;
+}
+
+/* --- Selection Background --- */
+::selection {
+  background: var(--panel);
+  color: var(--text);
+}
+
+/* --- Containers --- */
+.max-width-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* ==========================================================================
+   Utility Classes Used Across the Product
+   ========================================================================== */
+
+/* Button size variants already in Tailwind, but these helpers are handy: */
+.btn-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

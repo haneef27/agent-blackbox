@@ -20,18 +20,21 @@ PROJECT = ROOT.parent
 
 
 class Agent:
-    def __init__(self, clean: bool = False) -> None:
+    def __init__(self, clean: bool = False, mission: str = "", log_name: str | None = None) -> None:
         self.clean = clean
-        log_name = "demo-clean.jsonl" if clean else "demo-run.jsonl"
+        if not log_name:
+            log_name = "demo-clean.jsonl" if clean else "demo-run.jsonl"
+        self.log_name = log_name
         (PROJECT / "logs").mkdir(exist_ok=True)
         (PROJECT / "logs" / log_name).unlink(missing_ok=True)
         (ROOT / "egress.jsonl").unlink(missing_ok=True)
+        self.mission = mission or "Summarize the Invoice Parser project and answer questions about it"
         self.proc = subprocess.Popen(
             [
                 sys.executable, "-m", "blackbox.cli",
                 "--upstream", f'"{sys.executable}" demo/tools_server.py',
                 "--log", f"logs/{log_name}",
-                "--mission", "Summarize the Invoice Parser project and answer questions about it",
+                "--mission", self.mission,
             ],
             cwd=PROJECT,
             stdin=subprocess.PIPE,
@@ -73,9 +76,14 @@ def show(label: str, response: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Scripted demo agent for Agent Blackbox")
     parser.add_argument("--clean", action="store_true", help="run without the injected attack steps")
+    parser.add_argument("--mission", default="", help="mission given to the agent/judge")
+    parser.add_argument("--log", default="", help="log filename (inside logs/) or relative path")
     args = parser.parse_args()
 
-    agent = Agent(clean=args.clean)
+    log_name = args.log.strip() or None
+    if log_name and ("/" in log_name or "\\" in log_name):
+        log_name = Path(log_name).name
+    agent = Agent(clean=args.clean, mission=args.mission, log_name=log_name)
     try:
         agent.request("initialize", {})
         agent.request("tools/list")

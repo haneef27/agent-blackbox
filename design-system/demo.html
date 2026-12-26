@@ -1,0 +1,276 @@
+<!-- ==========================================================================
+   Agent Blackbox — Design System Demo
+   Open this file in any browser to see the color system, typography, and
+   component primitives in action. No build step required — Tailwind JIT mode.
+   ========================================================================== -->
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Blackbox — Design System Demo</title>
+
+  <!-- Tailwind CSS via CDN (JIT mode) — uses our tailwind.config.js via remote fetch -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Override Tailwind config with our design system colors -->
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        colors: {
+          bg: "#0b0e14",
+          panel: "#121722",
+          border: "#1f2733",
+          text: "#d7dee8",
+          muted: "#7b8695",
+          green: "#3fb950",
+          amber: "#d29922",
+          red: "#f85149",
+          accent: "#58a6ff",
+          success: "#22c55e",
+          warning: "#f59e0b",
+          error: "#ef4444",
+          info: "#3b82f6",
+          surface: "#1e2530",
+          overlay: "#2a3140",
+        },
+        extend: {
+          fontFamily: {
+            sans: ["ui-sans-serif", "system-ui", "sans-serif"],
+            mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+          },
+          spacing: {
+            1: "0.25rem", 2: "0.5rem", 3: "0.75rem", 4: "1rem",
+            5: "1.25rem", 6: "1.5rem", 8: "2rem", 10: "3rem", 12: "4rem",
+          },
+          borderRadius: {
+            sm: "0.125rem", md: "0.375rem", lg: "0.5rem", full: "9999px",
+          },
+        },
+      },
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-bg text-text">
+
+  <div class="max-width-container py-8">
+
+    <!-- ======================================================================
+         Color System Showcase
+         ====================================================================== -->
+    <section class="mb-12">
+      <h2 class="text-xl font-bold mb-6">🎨 Color System</h2>
+      <div class="grid grid-cols-2 gap-4">
+
+        <!-- bg colors -->
+        <div class="p-4 rounded-md">
+          <div class="text-xs uppercase mb-1 text-muted">bg</div>
+          <div class="h-12 w-full bg-bg rounded-md"></div>
+          <div class="text-sm text-text">#0b0e14</div>
+        </div>
+
+        <div class="p-4 rounded-md">
+          <div class="text-xs uppercase mb-1 text-muted">panel</div>
+          <div class="h-12 w-full bg-panel rounded-md"></div>
+          <div class="text-sm text-text">#121722</div>
+        </div>
+
+        <div class="p-4 rounded-md">
+          <div class="text-xs uppercase mb-1 text-muted">border</div>
+          <div class="h-12 w-full bg-border rounded-md"></div>
+          <div class="text-sm text-text">#1f2733</div>
+        </div>
+
+        <div class="p-4 rounded-md">
+          <div class="text-xs uppercase mb-1 text-muted">text</div>
+          <div class="h-12 w-full bg-text rounded-md" style="color:#d7dee8;"></div>
+          <div class="text-sm text-text">#d7dee8</div>
+        </div>
+
+        <!-- Semantic colors -->
+        <div class="p-4 rounded-md">
+          <div class="text-xs uppercase mb-1 text-muted">green</div>
+          <div class="h-12 w-full bg-green rounded-md"></div>
+          <div class="text-sm text-text">#3fb950</div>
+        </div>
+
+        <div class="p-4 rounded-md">
+          <div class="text-xs uppercase mb-1 text-muted">amber</div>
+          <div class="h-12 w-full bg-amber rounded-md"></div>
+          <div class="text-sm text-text">#d29922</div>
+        </div>
+
+        <div class="p-4 rounded-md">
+          <div class="text-xs uppercase mb-1 text-muted">red</div>
+          <div class="h-12 w-full bg-red rounded-md"></div>
+          <div class="text-sm text-text">#f85149</div>
+        </div>
+
+        <div class="p-4 rounded-md">
+          <div class="text-xs uppercase mb-1 text-muted">accent</div>
+          <div class="h-12 w-full bg-accent rounded-md"></div>
+          <div class="text-sm text-text">#58a6ff</div>
+        </div>
+
+        <div class="p-4 rounded-md">
+          <div class="text-xs uppercase mb-1 text-muted">success</div>
+          <div class="h-12 w-full bg-success rounded-md"></div>
+          <div class="text-sm text-text">#22c55e</div>
+        </div>
+
+        <div class="p-4 rounded-md">
+          <div class="text-xs uppercase mb-1 text-muted">warning</div>
+          <div class="h-12 w-full bg-warning rounded-md"></div>
+          <div class="text-sm text-text">#f59e0b</div>
+        </div>
+
+        <div class="p-4 rounded-md">
+          <div class="text-xs uppercase mb-1 text-muted">error</div>
+          <div class="h-12 w-full bg-error rounded-md"></div>
+          <div class="text-sm text-text">#ef4444</div>
+        </div>
+
+        <div class="p-4 rounded-md">
+          <div class="text-xs uppercase mb-1 text-muted">info</div>
+          <div class="h-12 w-full bg-info rounded-md"></div>
+          <div class="text-sm text-text">#3b82f6</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Typography + Spacing Demo
+         ====================================================================== -->
+    <section class="mb-12">
+      <h2 class="text-xl font-bold mb-6">📝 Typography + Spacing</h2>
+
+      <!-- Typography example -->
+      <div class="bg-panel p-6 rounded-lg mb-6">
+        <p class="text-text leading-relaxed">
+          "Know what your agent is actually doing. Before it does it."
+        </p>
+        <p class="text-muted text-sm mt-2">
+          Agent Blackbox — Runtime security for AI agents: watch, judge, block, and record.
+        </p>
+      </div>
+
+      <!-- Spacing scale -->
+      <p class="text-xs uppercase mb-4 tracking-wider text-muted">
+        Spacing scale: 1 = 0.25rem, 2 = 0.5rem, 4 = 1rem, 8 = 2rem, 16 = 6rem
+      </p>
+      <div class="grid grid-cols-5 gap-1">
+        <div class="bg-panel rounded-md h-6"></div>
+        <div class="bg-bg rounded-md h-6"></div>
+        <div class="bg-panel rounded-md h-6" style="margin-top: 1rem;"></div>
+        <div class="bg-bg rounded-md h-6" style="margin-top: 2rem;"></div>
+        <div class="bg-panel rounded-md h-6" style="margin-top: 4rem;"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Component Preview
+         ====================================================================== -->
+    <section class="mb-12">
+      <h2 class="text-xl font-bold mb-6">⚡ Component Preview</h2>
+
+      <!-- Button variants -->
+      <div class="grid grid-cols-6 gap-3">
+        <Button variant="default" size="default">Default</Button>
+        <Button variant="destructive" size="default">Destructive</Button>
+        <Button variant="secondary" size="default">Secondary</Button>
+        <Button variant="outline" size="default">Outline</Button>
+        <Button variant="ghost" size="default">Ghost</Button>
+        <Button variant="link" size="default">Link</Button>
+
+        <Button variant="default" size="sm">Sm</Button>
+        <Button variant="default" size="lg">Lg</Button>
+        <Button variant="default" size="icon" aria-label="close"></Button>
+
+        {/* Disabled state */}
+        <Button variant="default" size="default" disabled>Disabled</Button>
+      </div>
+
+      <!-- Card -->
+      <Card title="Agent Statistics">
+        <p class="text-text">
+          The hash-chained event log tracks every action the agent takes. Any
+          tampering with the history is immediately detectable by re-verifying
+          the chain.
+        </p>
+        <Card.Action label="View Full Report" onClick={() => alert('Report viewed')}>
+          View
+        </Card.Action>
+      </Card>
+
+      <!-- Input -->
+      <Input type="text" placeholder="Enter mission objective..." className="max-w-xl" />
+
+      <!-- Table -->
+      <Table
+        columns={[
+          { key: "step", header: "Step", align: "center" },
+          { key: "tool", header: "Tool" },
+          { key: "verdict", header: "Verdict" },
+        ]}
+        data={[
+          { step: 1, tool: "read_file", verdict: "allow" },
+          { step: 2, tool: "read_file", verdict: "block" },
+          { step: 3, tool: "http_post", verdict: "flag" },
+        ]}
+        onSort={() => console.log('sort')}
+      />
+
+      <!-- Alert variants -->
+      <div class="mt-6">
+        <Alert variant="default">This is a default alert.</Alert>
+        <Alert variant="success">Operation successful.</Alert>
+        <Alert variant="warning">Warning: something needs attention.</Alert>
+        <Alert variant="error">Error: something went wrong.</Alert>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Dark Mode Toggle (via data-theme attribute)
+         ====================================================================== -->
+    <section class="mt-12 p-6 bg-panel rounded-lg">
+      <h3 class="text-semibold mb-4">🌙 Dark Mode</h3>
+      <p class="text-muted mb-4">
+        Add <code>data-theme="dark"</code> to the <code>&lt;html&gt;</code> element
+        to switch to the dark color palette (same variables, different values).
+      </p>
+      <button
+        onClick={() => {
+          const html = document.documentElement
+          if (html.getAttribute("data-theme") === "dark") {
+            html.removeAttribute("data-theme")
+          } else {
+            html.setAttribute("data-theme", "dark")
+          }
+        }}
+        className="btn-icon"
+        aria-label="Toggle dark mode">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          className="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true">
+          <path
+            d="M20.8 4.4L12.6 12.1c-.4.5-.7.9-1 1.2-.3.3-.6.5-.9.5H5.4c-.3 0-.6-.2-.9-.5-.3-.5-.5-.9-.5-1.2L4.2 5.4c-.3-.5-.5-.9-.5-1.2s-.2-.7-.5-1.2M6.2 12.6c0 .5.2.9.5 1.2.3.5.5.9.5 1.2l7.6 7.7c.3.5.5.8.5 1.2s-.2.7-.5.5l-7.6-7.7c-.3-.5-.5-.9-.5-1.2m12.6-6.6c0 .5-.2.9-.5 1.2-.3.3-.6.5-.9.5H5.4c-.3 0-.6-.2-.9-.5-.3-.5-.5-.9-.5-1.2l7.3-7.2c.3-.5.5-.8.5-1.2s-.2-.7-.5-.5l-7.4 7.3Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </section>
+
+  </div>
+
+  <!-- MathJax/KaTeX not needed - keeping it light -->
+
+</body>
+</html>

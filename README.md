@@ -89,3 +89,26 @@ expect roughly 10-30 s per prompt; this makes the *actual* fine-tuned weights th
 prefilter. Run the held-out eval against the local server to produce
 `reports/eval-adapter.md`.
 
+## Web product (React + Python control API)
+
+The `web/` app is a full product interface wired to the Python backend. It is not a
+static mockup: every control calls a real endpoint on the stdlib control API.
+
+```bash
+# Terminal 1 - backend + control API (zero dependencies)
+python -m blackbox.dashboard --log logs/demo-run.jsonl --port 8787
+
+# Terminal 2 - React UI (http://127.0.0.1:5173)
+cd web && npm install && npm run dev -- --host 127.0.0.1 --port 5173
+```
+
+Sections: **Overview**, **Live monitor**, **Run agent** (attack/honest/custom JSON-RPC
+scripts through the real proxy), **Reports & evidence** (verify, markdown report, log
+export), **Integrate** (copyable proxy command + live security-stack status), and
+**Logs** (switch/open any hash-chained run log). Each run creates a fresh log; the UI
+switches to it automatically.
+
+Control API endpoints: `/api/state`, `/api/logs`, `/api/runs`, `/api/run-demo`,
+`/api/run-script`, `/api/presets`, `/api/config`, `/api/integrate`, `/api/verify`,
+`/api/report`, `/api/export`.
+
