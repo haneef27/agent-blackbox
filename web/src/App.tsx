@@ -229,13 +229,13 @@ export default function App() {
     catch (e: any) { setError(e?.message || "Report failed"); } finally { setBusy(null); }
   }
   async function copyCommand() {
-    const cmd = integrate?.command || 'python -m blackbox --upstream "python -m demo.tools_server" --log logs/agent-run.jsonl --mission "YOUR_AGENT_MISSION"';
+    const cmd = integrate?.command || 'python -m blackbox.cli --upstream "python demo/tools_server.py" --log logs/agent-run.jsonl --mission "YOUR_AGENT_MISSION"';
     try { await navigator.clipboard.writeText(cmd); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* ignore */ }
   }
 
   const currentRun = runs.current;
   const selectedLogMeta = logs.find(l => l.name === selectedLog);
-  const displayCommand = integrate?.command || 'python -m blackbox --upstream "python -m demo.tools_server" --log logs/agent-run.jsonl --mission "YOUR_AGENT_MISSION"';
+  const displayCommand = integrate?.command || 'python -m blackbox.cli --upstream "python demo/tools_server.py" --log logs/agent-run.jsonl --mission "YOUR_AGENT_MISSION"';
 
   return (
     <div className="min-h-screen bg-[#07090d] text-[#eceff3] antialiased selection:bg-white/20">

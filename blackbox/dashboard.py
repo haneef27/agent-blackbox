@@ -75,6 +75,14 @@ def _safe_log_name(name: str | None) -> str:
     return name
 
 
+def _allowed_origins() -> set[str]:
+    raw = os.environ.get(
+        "BLACKBOX_ALLOWED_ORIGINS",
+        "http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:8787,http://localhost:8787",
+    )
+    return {o.strip().rstrip("/") for o in raw.split(",") if o.strip()}
+
+
 def _config_status() -> dict:
     pre = Prefilter()
     llm = LlmJudge()
@@ -278,6 +286,19 @@ class Handler(BaseHTTPRequestHandler):
         super().setup()
         self.connection.settimeout(15)
 
+    def _request_origin(self) -> str:
+        return (self.headers.get("Origin") or "").rstrip("/")
+
+    def _origin_allowed(self) -> bool:
+        origin = self._request_origin()
+        return (not origin) or (origin in _allowed_origins())
+
+    def _reject_disallowed_origin(self) -> bool:
+        if self._origin_allowed():
+            return False
+        self._send(403, json.dumps({"ok": False, "error": "origin not allowed"}).encode(), "application/json")
+        return True
+
     def _json_body(self) -> dict:
         length = int(self.headers.get("Content-Length", "0") or "0")
         raw = self.rfile.read(length) if length else b"{}"
@@ -293,6 +314,8 @@ class Handler(BaseHTTPRequestHandler):
         return _resolve_log(name) if name else self.log_path
 
     def do_GET(self) -> None:  # noqa: N802 - stdlib naming
+        if self._reject_disallowed_origin():
+            return
         parsed = urlparse(self.path)
         route = parsed.path
         qs = parse_qs(parsed.query)
@@ -319,7 +342,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, json.dumps({"ok": True, "config": _config_status(), "default_mission": "Summarize the Invoice Parser project and answer questions about it"}).encode(), "application/json")
         elif route == "/api/integrate":
             snippet = (
-                "python -m blackbox --upstream \"python -m demo.tools_server\" "
+                "python -m blackbox.cli --upstream \"python demo/tools_server.py\" "
                 "--log logs/agent-run.jsonl "
                 "--mission \"YOUR_AGENT_MISSION\""
             )
@@ -352,7 +375,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
             self.send_header("Content-Disposition", f'attachment; filename=\"{log.name}\"')
-            self.send_header("Access-Control-Allow-Origin", "*")
+            origin = self._request_origin()
+            if origin and origin in _allowed_origins():
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Vary", "Origin")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
@@ -360,6 +386,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, b"not found", "text/plain")
 
     def do_POST(self) -> None:  # noqa: N802 - stdlib naming
+        if self._reject_disallowed_origin():
+            return
         route = urlparse(self.path).path
         body = self._json_body()
         if route == "/api/run-demo":
@@ -398,13 +426,18 @@ class Handler(BaseHTTPRequestHandler):
         self._send(404, b"not found", "text/plain")
 
     def do_OPTIONS(self) -> None:  # noqa: N802 - stdlib naming
+        if self._reject_disallowed_origin():
+            return
         self._send(204, b"", "text/plain")
 
     def _send(self, status: int, body: bytes, content_type: str) -> None:
+        origin = self._request_origin()
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
+        if origin and origin in _allowed_origins():
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
